@@ -1,0 +1,5 @@
+[build]
+  command = """
+    npm run build && node -e "const fs = require('node:fs'); fs.mkdirSync('dist', { recursive: true }); fs.copyFileSync('../netlify-deploy/index.html', 'dist/index.html');"
+  """
+  publish = "dist"

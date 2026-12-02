@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#243837">
+  <meta name="description" content="福州仓山金山左海·江湾道三维日照分析，包含六栋住宅、图纸校核与全年外墙日照图谱。">
+  <title>左海·江湾道｜全年日照分析</title>
+  <style>/* INJECT_CSS */</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="settingsPanel" aria-labelledby="settingsTitle" tabindex="-1">
+    <div class="brand"><span class="brand-mark" data-icon="sun"></span><div id="settingsTitle">日照实验室</div><button id="closeSettings" class="icon-button mobile-only" data-icon="close" aria-label="关闭参数设置"></button></div>
+    <div class="side-scroll">
+      <div class="section-label"><span>时间与季节</span></div>
+      <label class="input-label" for="date">模拟日期 <span id="dayNumber">第 355 天</span></label>
+      <input id="date" type="date" min="2020-01-01" max="2040-12-31">
+      <input id="day" aria-label="年内日期" type="range" min="1" max="365" value="356">
+      <div class="range-caps"><span>1 月</span><span>12 月</span></div>
+      <div class="seasons" aria-label="节气参考日期">
+        <button data-date="01-20">大寒<small>01.20</small></button><button data-date="03-21">春分<small>03.21</small></button><button data-date="06-21">夏至<small>06.21</small></button><button data-date="09-23">秋分<small>09.23</small></button><button data-date="12-22">冬至<small>12.22</small></button>
+      </div>
+      <div class="time-title"><label for="time">真太阳时</label><span id="timeDisplay">12:00<small>当地真太阳时</small></span></div>
+      <input id="time" type="range" min="5" max="19" step="0.0833333333" value="12" aria-label="模拟真太阳时">
+      <div class="range-caps"><span>05:00</span><span>12:00</span><span>19:00</span></div>
+      <div class="play-row"><button id="play" class="primary" data-icon="play">播放一天</button><button id="tour" class="secondary" title="保持时刻，自动播放全年日期" data-icon="calendar">全年巡游</button></div>
+      <label class="speed-label">播放速度<select id="speed"><option value="0.2">慢速</option><option value="0.65" selected>标准</option><option value="1.8">快速</option></select></label>
+      <div class="divider"></div>
+      <div class="section-label"><span>分析设置</span><span data-icon="sliders"></span></div>
+      <div class="calibration-card"><span>用地面积</span><strong id="mapArea">—</strong><p><span id="pixelScale">正在读取比例</span><b>N ↑</b></p><small id="calibrationMethod"></small></div>
+      <label class="input-label" for="period">日累计分析时间带</label>
+      <select id="period"><option value="standard" selected>大寒参考 · 08:00—16:00</option><option value="winter">冬至参考 · 09:00—15:00</option><option value="day">宽时段 · 05:00—19:00</option></select>
+      <label class="input-label" for="windowHeight">代表点距楼面</label>
+      <select id="windowHeight"><option value="0.9" selected>0.9 m · 窗台参考点</option><option value="1.5">1.5 m · 外墙代表点</option></select>
+      <div class="divider"></div>
+      <div class="section-label"><span>场景图层</span><span data-icon="layers"></span></div>
+      <label class="toggle-row"><span>楼栋标注</span><input type="checkbox" id="labels" checked><i></i></label>
+      <label class="toggle-row"><span>外墙分析分段</span><input type="checkbox" id="unitColors"><i></i></label>
+      <label class="toggle-row" id="overlayRow"><span>叠加原始总平图</span><input type="checkbox" id="planOverlay"><i></i></label>
+      <label class="toggle-row"><span>未测高周边轮廓</span><input type="checkbox" id="context" checked><i></i></label>
+      <label class="toggle-row"><span>太阳运行轨迹</span><input type="checkbox" id="sunPath" checked><i></i></label>
+      <button id="reference" class="text-button" data-icon="map">查看总平图与模型说明</button>
+    </div>
+    <div class="side-foot"><span data-icon="pin"></span><div><span id="projectLocation"></span><small>真太阳时 · 含已标高周边</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <img id="projectPhoto" alt="" class="header-photo">
+      <div class="project-heading"><p class="project-place">福州 · 仓山金山</p><h1><strong id="projectName">左海·江湾道</strong> <span>全年日照分析</span></h1></div>
+      <div class="header-actions"><span class="model-tag" id="modelBadge"></span><button id="mobileSettings" class="secondary mobile-only" data-icon="sliders" aria-controls="settingsPanel" aria-expanded="false">参数</button><button id="export" class="secondary" data-icon="download" aria-label="导出全年日照数据" disabled>导出 CSV</button><button id="screenshot" class="icon-button" data-icon="camera" title="保存当前三维场景图片" aria-label="保存当前三维场景图片"></button></div>
+    </header>
+    <div class="workspace">
+      <section class="scene-section" id="sceneSection" aria-label="三维日照场景">
+        <div class="scene-toolbar"><div class="segmented" id="views"><button data-view="perspective" class="active" data-icon="cube">三维场景</button><button data-view="top">俯视总平</button><button data-view="south">正南视角</button></div><div class="toolbar-end"><button id="planCheck" class="plan-check" data-icon="map" title="正北俯视并叠加原图核对楼脚位置">图纸校核</button><span class="subtle" id="sceneDate">—</span><button class="icon-button" id="reset" data-icon="reset" title="重置视角" aria-label="重置视角"></button></div></div>
+        <div id="scene"><div id="loading"><span class="loader"></span><strong>正在构建日照场景</strong><small>建筑体块 · 太阳轨迹</small></div></div>
+        <div class="scene-caption"><span class="capsule"><i></i><span id="sceneTime">12:00 · 日间</span></span><span>拖拽旋转 · 滚轮缩放 · 点击选楼</span></div>
+        <div class="scene-legend unit-legend" hidden></div>
+        <div class="scene-legend plan-legend"><span><i id="residentialSwatch" style="background:#9babbb"></i>住宅</span><span><i style="background:#b89a7c"></i>配套低层</span><span><i style="background:#82958d"></i>周边遮挡</span></div>
+        <div class="compass" title="北向随相机旋转"><div id="northArrow"><b>N</b><svg viewBox="0 0 40 50"><path d="M20 9 L30 39 L20 33 L10 39Z" fill="#536f81"/><path d="M20 9 L20 33 L10 39Z" fill="#a5b8c5"/></svg></div></div>
+        <div class="sun-stats"><div><span data-icon="sun"></span><span>高度角<strong id="alt">40.5°</strong></span></div><div><span data-icon="compass"></span><span>方位角<strong id="az">180° · 南</strong></span></div><div><span data-icon="shadow"></span><span>影长系数<strong id="shadow">1.17×</strong></span></div></div>
+      </section>
+      <section class="mobile-quickbar mobile-only" aria-label="快捷日期与时间">
+        <div class="quick-date-row"><label for="quickDate">模拟日期</label><input id="quickDate" type="date" min="2020-01-01" max="2040-12-31"><button id="quickPlay" class="icon-button" data-icon="play" aria-label="播放一天" aria-pressed="false"></button></div>
+        <div class="quick-time-row"><label for="quickTime">真太阳时 <output id="quickTimeValue" for="quickTime">12:00</output></label><button id="quickMore" aria-controls="settingsPanel" aria-expanded="false">节气与更多参数 ↗</button></div>
+        <input id="quickTime" type="range" min="5" max="19" step="0.0833333333" value="12" aria-label="快捷调节真太阳时">
+        <div class="range-caps"><span>05:00</span><span>12:00</span><span>19:00</span></div>
+      </section>
+      <aside class="inspector" id="pointSection" aria-label="观察点分析">
+        <div class="section-label"><span>观察点分析</span></div>
+        <div class="building-heading"><div><span id="buildingNo">—</span></div><select id="building" aria-label="选择楼栋"></select></div>
+        <div class="building-meta" id="buildingMeta">—</div>
+        <div class="footprint-meta" id="footprintMeta">原图凹凸轮廓</div>
+        <div class="floor-heading"><label for="floor">观察楼层</label><div><input id="floorNumber" type="number" min="1" max="32" value="12" aria-label="观察楼层数"><span>F</span></div></div>
+        <input id="floor" type="range" min="2" max="18" value="2" aria-label="观察楼层滑杆"><div class="range-caps"><span id="minFloor">2F</span><span id="maxFloor">18F</span></div>
+        <div class="two-inputs"><label>代表单元<select id="unit"></select></label><label>外墙朝向<select id="facade"><option value="S">南侧</option><option value="E">东端</option><option value="W">西端</option><option value="N">北侧</option></select></label></div>
+        <small class="muted" id="pointNote"></small>
+        <div id="status" class="status-card"><div><span class="status-icon" data-icon="sun"></span><strong id="statusTitle">当前可见阳光</strong></div><p id="statusText">所选代表点获得太阳直射。</p></div>
+        <div class="daily-heading"><span>当日累计直射</span><div><strong id="dailyHours">—</strong><small> 小时</small></div></div>
+        <canvas id="dailyChart" height="32" aria-label="当日直射时间分布"></canvas><div class="range-caps"><span id="dailyStart">05:00</span><span id="dailyEnd">19:00</span></div>
+        <p class="intervals" id="intervals">正在计算</p>
+        <div class="point-elevation"><span>代表点高于首层</span><strong id="pointY">— m</strong></div>
+        <p class="inspector-note">晴空外墙单点，按当地真太阳时估算。楼高为示意，计入图上三处已标高周边体块。</p>
+      </aside>
+      <section class="annual-panel" id="annualSection" aria-label="全年日照图谱">
+        <div class="annual-heading"><div><h2>全年日照图谱 <span id="annualYear"></span></h2><p id="annualSubtitle">—</p></div><div class="annual-metrics"><div><span>日均直射</span><strong id="average">—<small> h</small></strong></div><div><span>冬至参考日</span><strong id="winterHours">—<small> h</small></strong></div><div><span>大寒参考日</span><strong id="coldHours">—<small> h</small></strong></div></div><div class="segmented compact" id="chartModes"><button class="active" data-mode="heat">时刻分布</button><button data-mode="duration">逐日时长</button></div></div>
+        <div class="heatmap-container"><canvas id="annualChart" aria-label="全年日照热力图，横向为日期，纵向为真太阳时，点击可切换到对应日期时刻" tabindex="0" role="img"></canvas><div id="chartTooltip" class="chart-tooltip" hidden></div><div id="computing" hidden>正在更新全年分析…</div></div>
+        <div class="chart-footer"><span><i class="dot sunlit"></i>直射 <i class="dot blocked"></i>遮挡 <i class="dot backface"></i>背光 <i class="dot night"></i>夜间</span><span>点击图谱定位日期与时刻 <b>↗</b><span class="sample-note"> · 时刻格 15 分钟 / 时长积分 5 分钟</span></span></div>
+      </section>
+    </div>
+    <footer><span>江湾道公馆 · 图纸与模型参数</span><button id="modelInfo" class="text-button" data-icon="map">查看来源及分析范围</button></footer>
+  </main>
+</div>
+<div id="settingsBackdrop" class="settings-backdrop" hidden aria-hidden="true"></div>
+<nav class="mobile-nav mobile-only" aria-label="移动端快捷导航">
+  <button data-mobile-target="sceneSection" class="active" aria-current="location" data-icon="cube">三维场景</button>
+  <button data-mobile-target="pointSection" data-icon="pin">观察点</button>
+  <button data-mobile-target="annualSection" data-icon="calendar">全年图谱</button>
+  <button data-mobile-target="settingsPanel" data-icon="sliders" aria-controls="settingsPanel" aria-expanded="false">时间 / 参数</button>
+</nav>
+<dialog id="modelDialog">
+  <div class="dialog-head"><h2>总平图与模型说明</h2><button class="icon-button" id="closeDialog" data-icon="close" aria-label="关闭"></button></div>
+  <div class="dialog-content">
+    <p>图纸比例 <strong id="dialogScale">— m / px</strong></p>
+    <div class="method-notes">
+      <h3>平面资料</h3><p id="planSource"></p>
+      <p id="scaleCheck"></p>
+      <h3>模型与标高</h3><p id="modelNotes"></p>
+      <h3>分析范围</h3><p>以当地真太阳时计算，太阳正午为 12:00。南北侧按楼栋长轴等分取外墙截面，东西侧取端面截面，每个点沿外法向移出 0.30 m。累计时长每 5 分钟积分，时刻图每 15 分钟采样。节气快捷键使用固定参考日期。结果用于晴空外墙单点比较，满窗、室内采光与报批需要相应资料和专项计算。</p>
+      <p><a href="https://zygh.fuzhou.gov.cn/zwgk/ghjh/ghgs/ghxkgs/jsgcghxkzjz/202503/t20250311_4987560.htm" target="_blank" rel="noreferrer">江湾道公馆规划许可 ↗</a>　<a href="https://zygh.fuzhou.gov.cn/zfxxgkzl/gkml/xzfggzhgfxwj/202412/t20241210_4943590.htm" target="_blank" rel="noreferrer">福州日照规则 ↗</a>　<a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF" target="_blank" rel="noreferrer">NOAA 太阳位置方法 ↗</a></p>
+    </div>
+    <div class="reference-images latest-reference" id="figurePlan" hidden><figure><img id="planTexture" alt="左海·江湾道华汇设计 A31 总平面图，1920 像素版"><figcaption>用户提供的华汇设计 A31 总平面图</figcaption></figure></div>
+    <div class="method-notes"><h3>立面与园林参考</h3><p>华汇设计 A31 效果图用于香槟金横线、蓝灰玻璃、浅色竖框、圆角百叶屋冠与转角阳台。北侧门庭按左海置地提供图示意，中央园路与树群结合总平图和俯瞰图表现。细部均用于显示。</p></div>
+    <div class="reference-images">
+      <figure><img id="facadePhoto" alt="左海·江湾道小高层立面效果图"><figcaption>香槟金铝板、玻璃与百叶屋冠 · 华汇设计 A31</figcaption></figure>
+      <figure><img id="gardenPhoto" alt="左海·江湾道园林与住宅鸟瞰效果图"><figcaption>园林及组团参考 · 房道大叔资料图</figcaption></figure>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>/* INJECT_JS */</script>
+</body></html>
