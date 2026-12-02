@@ -11,13 +11,15 @@ html=html.replace('<head>',()=>`<head>\n<!-- Three.js and OrbitControls\n${three
 for (const [id, file] of Object.entries({planTexture: PROJECT.referenceImage, ...PROJECT.gallery})) {
   const mime = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp' }[extname(file).toLowerCase()];
   if (!mime) throw new Error('图像支持 PNG、JPEG 或 WebP');
-  const image = await readFile(file);
+  const image = await readFile(new URL(file, import.meta.url));
   html = html.replace(`id="${id}"`, `id="${id}" src="data:${mime};base64,${image.toString('base64')}"`);
 }
-const publishDirectory = new URL('../netlify-deploy/', import.meta.url);
+const standalone = process.argv.includes('--netlify');
+const publishDirectory = new URL(standalone ? './dist/' : '../netlify-deploy/', import.meta.url);
 await mkdir(publishDirectory, { recursive: true });
-await Promise.all([
-  writeFile(new URL('../左海江湾道_日照分析.html', import.meta.url), html),
-  writeFile(new URL('index.html', publishDirectory), html),
-]);
-console.log(`Built offline HTML and Netlify index.html (${(Buffer.byteLength(html)/1024/1024).toFixed(2)} MB each)`);
+await writeFile(new URL('index.html', publishDirectory), html);
+if (!standalone) {
+  await writeFile(new URL('../左海江湾道_日照分析.html', import.meta.url), html);
+}
+const outputs = standalone ? 'dist/index.html' : 'offline HTML and netlify-deploy/index.html';
+console.log(`Built ${outputs} (${(Buffer.byteLength(html)/1024/1024).toFixed(2)} MB per file)`);

@@ -54,4 +54,6 @@ npm run build
 
 手动发布时，将上一级目录的 `netlify-deploy` 文件夹拖入 Netlify Drop。该目录根部有一个 `index.html`，脚本和图片都已打包。构建命令、环境变量、Functions、重定向与 `netlify.toml` 均可省略。更新时先运行 `npm run build`，再到左海·江湾道站点的 Deploys 页面上传这个目录。[Netlify 手动发布文档](https://docs.netlify.com/deploy/create-deploys/#drag-and-drop)
 
-若以后接入包含两个小区的 Git 仓库，可在左海·江湾道站点将 Base directory 设为 `左海江湾道`，Publish directory 设为 `netlify-deploy`，Build command 留空。此设置发布已构建的静态文件，更新时需提交新生成的 `index.html`。[Netlify 多项目配置文档](https://docs.netlify.com/build/configure-builds/monorepos/)
+Git 部署需要提交本源码目录中的 `assets/`、`src/`、`package.json`、`package-lock.json`、`build.mjs`、`THIRD-PARTY-NOTICES.txt` 与 `netlify.toml`。以「日照分析源码」为仓库根目录时，Base directory 留空。若同一仓库包含两个小区，Base directory 设为 `左海江湾道/日照分析源码`。配置文件会运行 `npm run build -- --netlify` 并发布 `dist`。该命令只读源码内资源，并在源码内输出 `dist/index.html`。[Netlify 多项目配置文档](https://docs.netlify.com/build/configure-builds/monorepos/)
+
+构建内嵌的四张图片保存在 `assets/`，分别对应资料目录中的 `01c` 总平图、`07b` 南向效果图、`08` 立面近景及 `07c` 园林俯瞰图。替换图纸时需同步替换源码中的副本，并核对对应的模型数据和来源说明。
